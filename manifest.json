@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Usage Water for Claude",
-  "short_name": "Usage Water",
-  "version": "2.1.0",
+  "name": "Usage Meter for Claude",
+  "short_name": "Usage Meter",
+  "version": "2.2.0",
   "minimum_chrome_version": "111",
-  "description": "Shows your Claude plan usage as animated weather in the claude.ai chat box. Match your real local weather, get pace forecasts and limit alerts.",
-  "author": "Naimur Rahman Saim and Nazrul Huda Sakib",
+  "description": "A usage meter in the claude.ai chat box: your plan usage rises as water, with weather scenes, live local weather, pace forecasts, alerts and a pet that reacts to Claude's work.",
+  "author": "Naimur Rahman Sayem and Nazrul Huda Sakib",
   "homepage_url": "https://sakibsphere.com",
   "permissions": [
     "storage",
@@ -53,6 +53,7 @@
       "js": [
         "usage.js",
         "shared.js",
+        "scene-art.js",
         "pets.js",
         "content.js"
       ],

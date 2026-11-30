@@ -359,27 +359,38 @@ test('worker: concurrent refreshes share one request', async () => {
 });
 
 // ---------- pets ----------
-test('pet mood: sleeps when idle, strolls on light replies, runs on heavy work', () => {
+test('pet mood follows Claude\'s own work: idle sleeps, light replies stroll, heavy work runs', () => {
   assert.equal(S.petMood({}), 'sleep');
   assert.equal(S.petMood({ idleSecs: 600 }), 'sleep');
-  assert.equal(S.petMood({ streamSecs: 5 }), 'walk');                       // short reply streaming
-  assert.equal(S.petMood({ streamSecs: 30 }), 'run');                       // long single reply
-  assert.equal(S.petMood({ streamSecs: 5, busySecs: 120 }), 'run');         // lots of recent streaming
-  assert.equal(S.petMood({ streamSecs: 5, burnPerHour: 45 }), 'run');       // usage climbing fast
-  assert.equal(S.petMood({ idleSecs: 10 }), 'walk');                        // just sent a message or just finished
-  assert.equal(S.petMood({ idleSecs: 90, busySecs: 130 }), 'walk');         // cooling off after heavy work
-  assert.equal(S.petMood({ idleSecs: 90, busySecs: 10 }), 'sleep');
+  assert.equal(S.petMood({ streamSecs: 5 }), 'walk');                        // a light reply streaming
+  assert.equal(S.petMood({ streamSecs: 5, heavyAgo: 2 }), 'run');            // thinking, searching or using tools
+  assert.equal(S.petMood({ streamSecs: 31 }), 'run');                        // a long piece of work
+  assert.equal(S.petMood({ streamSecs: 5, busySecs: 130 }), 'run');          // lots of work in the last minutes
+  assert.equal(S.petMood({ streamSecs: 5, heavyAgo: 60 }), 'walk');          // heavy work was a while ago
+  assert.equal(S.petMood({ idleSecs: 10 }), 'walk');                         // just finished
+  assert.equal(S.petMood({ idleSecs: 90, heavyAgo: 20 }), 'walk');           // winding down after research
+  assert.equal(S.petMood({ idleSecs: 90, busySecs: 130 }), 'walk');
   assert.equal(S.petMood({ idleSecs: 200, busySecs: 130 }), 'sleep');
 });
 
-test('burn rate: points per hour over the last 15 minutes, never negative', () => {
-  const now = 1_800_000_000_000, m = 60e3;
-  assert.equal(S.burnRate([[now - 10 * m, 10], [now, 15]], now), 30);       // 5 points in 10 minutes
-  assert.equal(S.burnRate([[now - 10 * m, 10], [now, 10]], now), 0);
-  assert.equal(S.burnRate([[now - 10 * m, 50], [now, 4]], now), 0);         // a reset, not a burn
-  assert.equal(S.burnRate([[now - 2 * m, 10], [now, 12]], now), 0);         // too short a window
-  assert.equal(S.burnRate([[now - 60 * m, 1], [now - 50 * m, 2]], now), 0); // too old
-  assert.equal(S.burnRate(null, now), 0);
+test('REGRESSION: the usage level never makes the pet run', () => {
+  assert.equal(S.petMood({ streamSecs: 5, burnPerHour: 999, pct: 99 }), 'walk');
+  assert.equal(S.petMood({ idleSecs: 600, pct: 99 }), 'sleep');
+  assert.equal(S.burnRate, undefined, 'no usage-based pet speed remains');
+});
+
+test('heavy-work detector in the page script matches thinking, tools and research, not plain text', () => {
+  const src = fs.readFileSync(path.join(root, 'sniff.js'), 'utf8');
+  const HEAVY = new Function(`${src.match(/const HEAVY = (\/.*\/);/)[0]} return HEAVY;`)();
+  for (const line of [
+    'data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}',
+    'data: {"type":"content_block_start","content_block":{"type":"tool_use","name":"x"}}',
+    'data: {"type":"content_block_start","content_block":{"type":"server_tool_use","name":"web_search"}}',
+    'data: {"type":"content_block_start","content_block":{"type":"web_search_tool_result"}}',
+  ]) assert.ok(HEAVY.test(line), line);
+  for (const line of ['data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"I was thinking about it"}}', 'event: completion']) {
+    assert.ok(!HEAVY.test(line), line);
+  }
 });
 
 test('weather and pet switches: both, or either, never neither', () => {
@@ -450,15 +461,15 @@ test('manifest references only files that exist and versions line up', () => {
 });
 
 test('credits name both people with the right roles', () => {
-  assert.equal(S.CREDITS.creator.name, 'Naimur Rahman Saim');
-  assert.match(S.CREDITS.creator.title, /Chrominian/);
+  assert.equal(S.CREDITS.creator.name, 'Naimur Rahman Sayem');
+  assert.match(S.CREDITS.creator.title, /Growminion/);
   assert.equal(S.CREDITS.contributor.name, 'Nazrul Huda Sakib');
   for (const p of [S.CREDITS.creator, S.CREDITS.contributor]) for (const url of Object.values(p.links)) assert.match(url, /^https:\/\//);
 });
 
 test('no network host other than claude.ai and Open-Meteo is referenced by the code', () => {
   const allowed = /^(claude\.ai|api\.open-meteo\.com|geocoding-api\.open-meteo\.com|www\.w3\.org|sakibsphere\.com|www\.linkedin\.com|github\.com)$/;
-  for (const f of ['content.js', 'usage.js', 'shared.js', 'pets.js', 'sniff.js', 'popup.js', 'background.js', 'popup.html', 'content.css', 'scenes.css', 'pets.css', 'popup.css']) {
+  for (const f of ['content.js', 'usage.js', 'shared.js', 'scene-art.js', 'pets.js', 'sniff.js', 'popup.js', 'background.js', 'popup.html', 'content.css', 'scenes.css', 'pets.css', 'popup.css']) {
     const text = fs.readFileSync(path.join(root, f), 'utf8');
     for (const m of text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) assert.match(m[1], allowed, `${f} references ${m[1]}`);
   }
@@ -466,7 +477,7 @@ test('no network host other than claude.ai and Open-Meteo is referenced by the c
 
 test('house rules: no em dashes and no emoji in shipped source', () => {
   const emoji = /[\u{1F300}-\u{1FAFF}☀-➿⭐⬆⏰-⏿]/u;
-  for (const f of ['content.js', 'usage.js', 'shared.js', 'pets.js', 'pets.css', 'sniff.js', 'background.js', 'popup.js', 'popup.html', 'popup.css', 'content.css', 'scenes.css', 'README.md', 'CHANGELOG.md']) {
+  for (const f of ['content.js', 'usage.js', 'shared.js', 'scene-art.js', 'pets.js', 'pets.css', 'sniff.js', 'background.js', 'popup.js', 'popup.html', 'popup.css', 'content.css', 'scenes.css', 'README.md', 'CHANGELOG.md']) {
     const p = path.join(root, f);
     if (!fs.existsSync(p)) continue;
     const text = fs.readFileSync(p, 'utf8');

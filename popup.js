@@ -136,15 +136,53 @@ function buildSceneGrid() {
     b.setAttribute('role', 'radio');
     b.innerHTML = `${S.ICONS[t.key] || ''}<span></span>`;
     b.lastElementChild.textContent = t.name;
-    b.addEventListener('click', () => chrome.storage.sync.set({ scene: t.key }));
+    b.addEventListener('click', () => { chrome.storage.sync.set({ scene: t.key }); preview(t.key); });
+    b.addEventListener('mouseenter', () => preview(t.key));
+    b.addEventListener('focus', () => preview(t.key));
     grid.append(b);
   }
   sceneGridBuilt = true;
 }
 
+// ---------- weather preview: the real scene artwork in a small chat box ----------
+let stage = null;
+let previewPct = 35;
+let previewTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+let stageKey = null;
+
+// The scene a tile stands for ("Auto" shows the default for Sonnet, "Live" today's weather)
+function sceneOf(key) {
+  if (key === 'auto') return S.sceneFor({ ...settings, scene: 'auto', modelScenes: {} }, 'Sonnet 5.5', null);
+  if (key === 'live') return S.liveScene(weather) || 'summer';
+  return key;
+}
+
+function preview(key) {
+  if (!stage) {
+    const box = $('miniBox');
+    const ov = document.createElement('div'); ov.className = 'cuw-overlay'; ov.innerHTML = S.waterMarkup();
+    const dc = document.createElement('div'); dc.className = 'cuw-deco'; dc.innerHTML = S.decoMarkup();
+    box.prepend(ov, dc);
+    stage = { box, ov, dc };
+  }
+  stageKey = key;
+  const scene = sceneOf(key);
+  const th = S.cleanThresholds(settings.warnAt, settings.dangerAt);
+  stage.box.dataset.theme = previewTheme;
+  S.applyScene(stage.ov, stage.dc, { scene, pct: previewPct, warn: th.warn, danger: th.danger, theme: previewTheme, intensity: settings.intensity });
+  const label = key === 'auto' ? `Auto: ${S.sceneName(scene)}` : key === 'live' ? `Live: ${S.sceneName(scene)}` : S.sceneName(scene);
+  $('stageName').textContent = label;
+  for (const b of $('stageLevel').children) b.classList.toggle('on', Number(b.dataset.v) === previewPct);
+  for (const b of $('stageTheme').children) b.classList.toggle('on', b.dataset.v === previewTheme);
+}
+$('sceneGrid').addEventListener('mouseleave', () => preview(settings.scene || 'auto'));
+$('stageLevel').addEventListener('click', (e) => { const v = e.target.dataset && e.target.dataset.v; if (v) { previewPct = Number(v); preview(stageKey || settings.scene || 'auto'); } });
+$('stageTheme').addEventListener('click', (e) => { const v = e.target.dataset && e.target.dataset.v; if (v) { previewTheme = v; preview(stageKey || settings.scene || 'auto'); } });
+
 function renderWeather() {
   if (!sceneGridBuilt) buildSceneGrid();
   const current = settings.scene || 'auto';
+  if (!document.querySelector('#sceneGrid:hover')) preview(current);
   for (const b of $('sceneGrid').children) b.setAttribute('aria-checked', String(b.dataset.scene === current));
 
   const own = settings.modelScenes || {};

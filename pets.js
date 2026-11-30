@@ -302,14 +302,197 @@
 </g>`;
   }
 
-  const ART = { cat, dog, bird };
+  // ----- cat, drawn from real proportions (120 x 80, facing right, ground at y 77) -----
+  // Small head with a short muzzle, upright ears, deep chest, tucked belly, slim straight
+  // forelegs, hind legs with a backward hock, and a long tapering tail held high.
+  function catV2(v) {
+    const id = `k${++uid}`;
+    const fluffy = has(v, 'fluffy'), points = has(v, 'points'), flat = has(v, 'flat');
+    const marks = has(v, 'stripes') || has(v, 'tabbyfaint');
+    const sOp = has(v, 'tabbyfaint') ? 0.3 : 0.8;
+    const pt = v.pt || v.p1;
+    const stripe = v.stripe || darken(v.p1, 0.4);
+    const darkCoat = rgb(v.p1).reduce((a, b) => a + b, 0) / 3 < 90;
+    const whisker = darkCoat ? 'rgba(255,255,255,.7)' : 'rgba(60,55,50,.45)';
+    const fur = `url(#${id}f)`, far = `url(#${id}d)`, leg = points ? `url(#${id}p)` : fur;
+    const nx = flat ? -2.2 : 0; // a Persian's shorter face
+    const body =
+      `M37 44C44 41 52 42 60 45C66 47 73 46.4 78.6 44C81.6 42.6 83.6 39.6 85 36C86 30 90 26 95 26C99 26 101 28 102 31` +
+      `C${103 + nx} 33 ${105 + nx} 34 ${106.5 + nx} 35.5C${107.5 + nx} 37 ${106.5 + nx} 38.8 ${104.5 + nx} 39.2C${103 + nx} 40.6 ${101 + nx / 2} 41.6 98.5 41.8` +
+      `C95 42.2 92.6 43.6 90.6 46.2C88.6 49 88 52 87 55C86 59 83 61.5 79 62C72 63 63 62.5 56 61C52 60.5 49 61 46 61.5C40 62 35 59 33.5 54C32.5 50 34 46 37 44Z`;
+    const tail = fluffy
+      ? 'M38 43C29 41 22 35 21 27C20 20 22 13 27 10C29 9 31 10 31 12C28 15 27.5 20 28.4 26C29.4 32 33 37 39 46Z'
+      : 'M38 44C30 42 24 36 23 28C22 21 24 15 28 12C29.4 11 30.8 12 30.2 13.6C27 16.6 26.2 21.6 26.8 27.4C27.4 33.4 31.6 38.6 38.6 47Z';
+    // forelegs: upper from the chest to the wrist, lower with the paw
+    const foreUp = (x) => `M${x - 3.2} 53C${x - 3.4} 59 ${x - 2.9} 64 ${x - 2.3} 67.2L${x + 2.3} 67.2C${x + 2.9} 64 ${x + 3.6} 59 ${x + 3.2} 53Z`;
+    const foreLo = (x) => `M${x - 2.2} 67A2.2 2.2 0 0 1 ${x + 2.2} 67L${x + 2} 74.2C${x + 4.4} 74.3 ${x + 5.4} 75.5 ${x + 5} 76.7C${x + 4.6} 77.4 ${x + 3.6} 77.5 ${x + 2.4} 77.5L${x - 1.8} 77.5C${x - 2.9} 77.5 ${x - 3.2} 76.6 ${x - 2.8} 75.7L${x - 2.2} 74Z`;
+    // hind legs: the thigh down to the knee, then the shin back to the hock and the foot
+    const hindUp = (x) => `M${x - 4} 45.5C${x - 10} 46 ${x - 12.6} 52 ${x - 11.6} 57.5C${x - 10.6} 62 ${x - 7} 65 ${x - 3} 66.4C${x - 1} 67 ${x + 0.6} 67.1 ${x + 1.6} 66.8L${x + 5.2} 65C${x + 6.8} 60.5 ${x + 6.4} 54 ${x + 3.5} 47.5Z`;
+    const hindLo = (x) => `M${x + 1.2} 64.4C${x - 0.6} 67 ${x - 2.2} 69.4 ${x - 3.2} 71.2C${x - 3.8} 72.6 ${x - 3.4} 73.8 ${x - 2.6} 74.6L${x - 2.4} 77.5L${x + 3.4} 77.5C${x + 4.6} 77.5 ${x + 5} 76.5 ${x + 4.2} 75.7C${x + 2.8} 75.1 ${x + 1.4} 74.7 ${x + 0.6} 73.9C${x + 1.8} 71.4 ${x + 3.4} 68.6 ${x + 5} 65.8Z`;
+    // Diagonal pairs move together: near fore with far hind ("a"), far fore with near hind ("b").
+    const fore = (fx, cls, fill) => `
+  <g class="leg ${cls}" style="--ox:${fx}px;--oy:54px"><path d="${foreUp(fx)}" fill="${fill}"/><g class="shin" style="--ox:${fx}px;--oy:67px"><path d="${foreLo(fx)}" fill="${fill}"/></g></g>`;
+    const hind = (hx, cls, fill) => `
+  <g class="leg ${cls}" style="--ox:${hx - 3}px;--oy:49px"><path d="${hindUp(hx)}" fill="${fill}"/><g class="shin" style="--ox:${hx + 3}px;--oy:65.5px"><path d="${hindLo(hx)}" fill="${fill}"/></g></g>`;
+    const legs = (fx, hx, cls, fill) => fore(fx, cls, fill) + hind(hx, cls === 'a' ? 'b' : 'a', fill);
+    const ear = points ? pt : v.p1;
+    return `
+<defs>
+  <linearGradient id="${id}f" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="78"><stop offset="0" stop-color="${lighten(v.p1, 0.14)}"/><stop offset=".5" stop-color="${v.p1}"/><stop offset="1" stop-color="${darken(v.p1, 0.18)}"/></linearGradient>
+  <linearGradient id="${id}d" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="78"><stop offset="0" stop-color="${darken(v.p1, 0.14)}"/><stop offset="1" stop-color="${darken(v.p1, 0.3)}"/></linearGradient>
+  <linearGradient id="${id}p" gradientUnits="userSpaceOnUse" x1="0" y1="52" x2="0" y2="74"><stop offset="0" stop-color="${v.p1}"/><stop offset=".45" stop-color="${mix(v.p1, pt, 0.8)}"/><stop offset="1" stop-color="${pt}"/></linearGradient>
+  <linearGradient id="${id}t" gradientUnits="userSpaceOnUse" x1="38" y1="44" x2="28" y2="10"><stop offset="0" stop-color="${v.p1}"/><stop offset="1" stop-color="${points ? pt : darken(v.p1, 0.12)}"/></linearGradient>
+  <radialGradient id="${id}e" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="${lighten(v.eye, 0.45)}"/><stop offset=".65" stop-color="${v.eye}"/><stop offset="1" stop-color="${darken(v.eye, 0.4)}"/></radialGradient>
+  <clipPath id="${id}c"><path d="${body}"/></clipPath>
+  <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.p2}" stop-opacity="0"/><stop offset=".75" stop-color="${v.p2}" stop-opacity=".6"/><stop offset="1" stop-color="${v.p2}" stop-opacity=".7"/></linearGradient>
+  <clipPath id="${id}tc"><path d="${tail}"/></clipPath>
+</defs>
+<g class="stand">
+  <g class="tail" style="--ox:38px;--oy:45px"><path d="${tail}" fill="url(#${id}t)"/>
+    ${marks ? `<g clip-path="url(#${id}tc)" stroke="${stripe}" stroke-opacity="${sOp}" stroke-width="2.2"><path d="M30 40L36 36M25.5 34L31.5 32M22.5 27.5L29 27.5M22.5 21L29 22.5M24 15L30 17.5"/></g>` : ''}</g>
+  <g transform="translate(-6 0)">${fore(80, 'b', far)}</g>
+  <g transform="translate(5 0)">${hind(45, 'a', far)}</g>
+  <path d="${body}" fill="${fur}"/>
+  <g clip-path="url(#${id}c)">
+    <rect x="30" y="52" width="62" height="12" fill="url(#${id}b)"/>
+    <path d="M37 44C44 41 52 42 60 45C66 47 73 46 78 43" fill="none" stroke="${lighten(v.p1, 0.35)}" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>
+    ${marks ? `<g fill="none" stroke="${stripe}" stroke-opacity="${sOp}" stroke-width="2.4" stroke-linecap="round"><path d="M45 42C47 47 46 52 43 56M52 43C54 48 53.5 53 51 58M59 45C61 50 60.5 55 58 60M66 46C68 51 67.5 55 65 59M73 45C75 49 74.5 53 72.5 56"/><path d="M90 28C92 30 92 33 90.6 35M94.5 26.6V31.5M98.6 27.4C97.6 29 97.6 30.6 98.2 32" stroke-width="1.6"/></g>` : ''}
+    ${points ? `<path d="M96 33C100 31 106 33 108 36C108 41 101 44 95 43C92 40 92 35 96 33Z" fill="${pt}" opacity=".75"/>` : ''}
+    <path d="M98 37C101 36.4 104 37.4 105 39.4C103 41.6 99.6 42.2 97 41.4Z" fill="${v.p2}" opacity="${darkCoat ? 0.25 : 0.7}"/>
+  </g>
+  ${fluffy ? `<path d="M85 44C80 48 79.4 54 83 57.4C87 58.4 89.6 53.6 89.6 49C89.6 46.6 87.6 44.4 85 44Z" fill="${lighten(v.p2, 0.3)}" opacity=".45"/>` : ''}
+  ${legs(80, 45, 'a', leg)}
+  <g class="head" transform="translate(0 3)">
+    <path class="ear" d="M88.6 27.2L91.2 13.6L96.4 24.2Z" fill="${ear}"/>
+    <path d="M90.4 24.4L91.6 17.4L94.6 23.6Z" fill="${v.p3}" opacity=".85"/>
+    <path class="ear" d="M95.4 24.6L99.6 14.8L101.4 27Z" fill="${darken(ear, 0.12)}"/>
+    <g class="eyes">
+      <path d="M96 29.6C97 27.8 99.7 27.5 101.3 29.2C99.9 31 97.3 31.2 96 29.6Z" fill="url(#${id}e)"/>
+      <ellipse cx="99" cy="29.4" rx=".62" ry="1.45" fill="#141217"/>
+      <circle cx="98.2" cy="28.7" r=".45" fill="#fff" opacity=".9"/>
+      <path d="M95.8 29.5C97 27.4 99.9 27 101.6 29" fill="none" stroke="#1a181d" stroke-width=".6" stroke-linecap="round"/>
+    </g>
+    <path d="M${105.6 + nx} 31.9L${107.2 + nx} 32.8L${105.8 + nx} 34Z" fill="${darkCoat ? '#5a4a50' : v.p3}"/>
+    <path d="M${105.6 + nx} 35.2C${104.4 + nx} 36.4 ${103 + nx} 36.5 ${102 + nx} 35.9" fill="none" stroke="${darken(v.p1, 0.55)}" stroke-opacity=".6" stroke-width=".5" stroke-linecap="round"/>
+    <g stroke="${whisker}" stroke-width=".35" fill="none" stroke-linecap="round"><path d="M${103 + nx} 34L${113.5 + nx} 31.6M${103 + nx} 34.6L${114 + nx} 34.4M${103 + nx} 35.2L${113 + nx} 37.2"/></g>
+  </g>
+</g>
+<g class="curl">
+  <path d="M34 73C39 79.2 70 79.6 93 76.6C95.4 76.2 96 74.8 94 74.2C75 75.8 50 76 36 70.5Z" fill="${points ? pt : darken(v.p1, 0.1)}"/>
+  <path d="M30 70C28 60 40 52 58 52C74 52 86 57 89 66C91 73 87 77.4 80 77.4L38 77.4C33 77.4 30.5 74.5 30 70Z" fill="${fur}"/>
+  ${marks ? `<g fill="none" stroke="${stripe}" stroke-opacity="${sOp}" stroke-width="2.4" stroke-linecap="round"><path d="M42 54C44 59 44 64 42 69M50 52.5C52 58 52 63 50 69M58 52C60 57.5 60 63 58 69M66 52.6C68 57 68 62 66.4 66"/></g>` : ''}
+  <path d="M38 55C46 52.4 62 52 74 55" fill="none" stroke="${lighten(v.p1, 0.35)}" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+  <g class="chead">
+    <path d="M83 59.4L84.6 49.4L90.6 55.2Z" fill="${ear}"/><path d="M84.6 57.2L85.4 52.2L88.6 55.4Z" fill="${v.p3}" opacity=".8"/>
+    <path d="M93.4 54.8L99.8 49.4L100.6 58.4Z" fill="${darken(ear, 0.12)}"/>
+    <path d="M80 66C80 59 85 54.5 92 54.5C99 54.5 104 59 104 65C104 71 99.5 74.5 92.5 74.5C85.5 74.5 80 71.5 80 66Z" fill="${fur}"/>
+    ${points ? `<ellipse cx="93.5" cy="67" rx="7" ry="5.6" fill="${pt}" opacity=".7"/>` : ''}
+    <path d="M86.6 64.6q1.8 1.6 3.6 0M94.6 64.6q1.8 1.6 3.6 0" fill="none" stroke="${v.lid || '#1d1b20'}" stroke-width="1" stroke-linecap="round"/>
+    <path d="M91.4 67.6h2.6l-1.3 1.5z" fill="${darkCoat ? '#5a4a50' : v.p3}"/>
+    <ellipse cx="99.5" cy="76" rx="5.6" ry="2" fill="${leg}"/>
+  </g>
+</g>`;
+  }
+
+  // ----- dog (120 x 80, facing right, ground at y 77) -----
+  function dogV2(v) {
+    const id = `g${++uid}`;
+    const flat = has(v, 'flat'), pointy = has(v, 'pointy'), short = has(v, 'short'), spots = has(v, 'spots');
+    const feather = has(v, 'feather'), socks = has(v, 'socks'), mask = has(v, 'mask'), pug = has(v, 'pugmask');
+    const curl = has(v, 'curl'), stub = has(v, 'stub');
+    const drop = short ? 8 : 0;
+    const earC = v.ear || v.p1;
+    const fur = `url(#${id}f)`, far = `url(#${id}d)`, sock = socks ? `url(#${id}s)` : fur;
+    const muzzle = flat
+      ? 'C103.4 31 105 32.2 106.4 33.6C107.8 35 107.6 37.4 105.8 38.6C104 39.8 102 40.2 100 41.2'
+      : 'C104 30.8 106.6 31.4 110 32C113 32.6 114.6 34 114.4 36C114.2 38 112.4 39.4 109.6 39.6C106 39.8 102.6 40.6 100 41.4';
+    const body = `M34 42C42 39 52 39.6 62 41.4C70 42.6 76 42 80 39.6C83 38 85 35 86.6 31C87.8 27 91 24.4 95.4 24.4C99 24.4 101.6 26.4 102.6 29.4` +
+      `${muzzle}C96.6 42.4 93.6 44.6 91.6 48C89.6 51.6 89 55 87 58C85 61 81.4 62.4 77 62.6C69 62.8 62 61 56 59.6C51 58.6 47 59.6 44 60.6C38 62 33.4 59 32 53.6C31 49 31.6 44.6 34 42Z`;
+    const noseX = flat ? 106.4 : 113.2, noseY = flat ? 34.6 : 34.8;
+    const tail = stub
+      ? '<path d="M34.6 43.6C31.4 43 30 41.4 30.6 39.4C32.6 39.2 34.4 40.4 35.4 41.6Z" fill="url(#' + id + 't)"/>'
+      : curl
+        ? `<path d="M35 43C27 40 26 31 31 28.6C35.4 26.6 38.6 30.4 36 33.4" fill="none" stroke="url(#${id}t)" stroke-width="4.6" stroke-linecap="round"/>`
+        : feather
+          ? `<path d="M35 44C27 44 21 40 18 33C17 30.6 18.6 29.8 20.2 31C23 35.6 28 38.6 35.6 39.6Z" fill="url(#${id}t)"/><path d="M33 43.6C27 43.8 22.6 41 20 36.6M30 44.6C25.6 44.4 22 42.4 19.6 39" fill="none" stroke="${v.p2}" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>`
+          : `<path d="M35 44C28 42 23.6 36 22.6 29C22.2 26.4 23.4 25.4 25 26.4C26.6 31.6 30 36.6 36 40Z" fill="url(#${id}t)"/>`;
+    const earPath = pointy
+      ? `<path class="ear" d="M90.4 28.6L92.6 15.6L98.4 25.4Z" fill="${earC}"/><path d="M92.2 25.8L93.4 19.4L96.4 24.8Z" fill="#e6a2a6" opacity=".6"/><path class="ear" d="M96.6 25L101.6 16L102.4 28Z" fill="${darken(earC, 0.15)}"/>`
+      : `<path class="ear" d="M91 27.4C88 28.6 87 36 89 41C92 41.6 95 37 95.6 29.4Z" fill="${earC}"/>`;
+    const foreUp = (x) => `M${x - 3.6} 52C${x - 3.8} 58 ${x - 3.2} 64 ${x - 2.6} 67.2L${x + 2.6} 67.2C${x + 3.2} 64 ${x + 4} 58 ${x + 3.6} 52Z`;
+    const foreLo = (x) => `M${x - 2.5} 67A2.5 2.5 0 0 1 ${x + 2.5} 67L${x + 2.3} 74C${x + 5} 74.2 ${x + 6.2} 75.5 ${x + 5.6} 76.8C${x + 5.2} 77.4 ${x + 4} 77.5 ${x + 2.6} 77.5L${x - 2} 77.5C${x - 3.2} 77.5 ${x - 3.6} 76.6 ${x - 3.1} 75.6L${x - 2.5} 74Z`;
+    const hindUp = (x) => `M${x - 3} 43.5C${x - 10} 44 ${x - 13.2} 51 ${x - 12.2} 57C${x - 11.2} 62 ${x - 7.4} 65.2 ${x - 3} 66.6C${x - 1} 67.2 ${x + 0.8} 67.3 ${x + 1.8} 67L${x + 5.6} 65C${x + 7.4} 60 ${x + 7} 52 ${x + 4} 45.5Z`;
+    const hindLo = (x) => `M${x + 1.4} 64.4C${x - 0.6} 67 ${x - 2.4} 69.4 ${x - 3.4} 71.2C${x - 4} 72.6 ${x - 3.6} 73.8 ${x - 2.8} 74.6L${x - 2.6} 77.5L${x + 3.8} 77.5C${x + 5} 77.5 ${x + 5.4} 76.5 ${x + 4.6} 75.7C${x + 3} 75.1 ${x + 1.6} 74.7 ${x + 0.8} 73.9C${x + 2} 71.4 ${x + 3.6} 68.6 ${x + 5.4} 65.8Z`;
+    const fore = (fx, cls, fill, lower) => `<g class="leg ${cls}" style="--ox:${fx}px;--oy:53px"><path d="${foreUp(fx)}" fill="${fill}"/><g class="shin" style="--ox:${fx}px;--oy:67px"><path d="${foreLo(fx)}" fill="${lower || fill}"/></g></g>`;
+    const hind = (hx, cls, fill, lower) => `<g class="leg ${cls}" style="--ox:${hx - 3}px;--oy:47px"><path d="${hindUp(hx)}" fill="${fill}"/><g class="shin" style="--ox:${hx + 3}px;--oy:65.5px"><path d="${hindLo(hx)}" fill="${lower || fill}"/></g></g>`;
+    // Short legs (corgi): the legs are squashed toward the ground and the body drops onto them
+    const legBox = (inner) => short ? `<g transform="translate(0 77) scale(1 .62) translate(0 -77)">${inner}</g>` : inner;
+    return `
+<defs>
+  <linearGradient id="${id}f" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="78"><stop offset="0" stop-color="${lighten(v.p1, 0.14)}"/><stop offset=".5" stop-color="${v.p1}"/><stop offset="1" stop-color="${darken(v.p1, 0.18)}"/></linearGradient>
+  <linearGradient id="${id}d" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="78"><stop offset="0" stop-color="${darken(v.p1, 0.14)}"/><stop offset="1" stop-color="${darken(v.p1, 0.3)}"/></linearGradient>
+  <linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" y1="56" x2="0" y2="72"><stop offset="0" stop-color="${v.p1}"/><stop offset=".5" stop-color="${v.p2}"/><stop offset="1" stop-color="${v.p2}"/></linearGradient>
+  <linearGradient id="${id}t" gradientUnits="userSpaceOnUse" x1="36" y1="44" x2="20" y2="26"><stop offset="0" stop-color="${v.p1}"/><stop offset="1" stop-color="${feather ? lighten(v.p1, 0.2) : darken(v.p1, 0.1)}"/></linearGradient>
+  <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.p2}" stop-opacity="0"/><stop offset=".75" stop-color="${v.p2}" stop-opacity=".7"/><stop offset="1" stop-color="${v.p2}" stop-opacity=".8"/></linearGradient>
+  <radialGradient id="${id}e" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${lighten(v.eye || '#5a3a22', 0.35)}"/><stop offset="1" stop-color="${darken(v.eye || '#5a3a22', 0.5)}"/></radialGradient>
+  <clipPath id="${id}c"><path d="${body}"/></clipPath>
+</defs>
+<g class="stand">
+  <g transform="translate(0 ${drop})"><g class="tail" style="--ox:35px;--oy:43px">${tail}</g></g>
+  ${legBox(`<g transform="translate(-6 0)">${fore(82, 'b', far, socks ? sock : far)}</g><g transform="translate(5 0)">${hind(45, 'a', far, socks ? sock : far)}</g>`)}
+  <g transform="translate(0 ${drop})">
+    <path d="${body}" fill="${fur}"/>
+    <g clip-path="url(#${id}c)">
+      <rect x="30" y="50" width="62" height="13" fill="url(#${id}b)"/>
+      ${socks || feather ? `<path d="M86 45C90.6 48.6 91.4 55 89.2 61.6C86.6 63.2 83 63.6 80.6 63C80 56.6 81.6 50 86 45Z" fill="${v.p2}" opacity="${feather ? 0.3 : 0.92}"/>` : ''}
+      <path d="M34 42C42 39 52 39.6 62 41.4C70 42.6 76 42 80 39.6" fill="none" stroke="${lighten(v.p1, 0.35)}" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+      ${spots ? `<g fill="${v.spots}"><circle cx="42" cy="47" r="2.6"/><circle cx="51" cy="44" r="2.1"/><circle cx="58" cy="50" r="2.8"/><circle cx="66" cy="45" r="2"/><circle cx="72" cy="51" r="2.4"/><circle cx="47" cy="54" r="2"/><circle cx="62" cy="56" r="1.8"/><circle cx="79" cy="45" r="1.9"/><circle cx="92" cy="33" r="1.7"/><circle cx="97" cy="27.4" r="1.4"/><circle cx="36" cy="49" r="2"/></g>` : ''}
+      ${mask ? `<path d="M88 26C93 22 101 24 103.4 30C101 30.6 98.4 32.4 96.8 35.6C94 37 91 35 88.6 31Z" fill="${v.mask}" opacity=".9"/><path d="M100 34C104 33.6 109 34.6 113 36.4C111 40 105 41.4 99 41.4Z" fill="${v.p2}"/><path d="M95.8 29.6C98.4 32 98 35.6 95 38.6Z" fill="${v.p2}" opacity=".9"/>` : ''}
+      ${pug ? `<path d="M98 29C101.6 28.6 106 31 107.6 34.6C107.6 39 103.6 41.6 98.6 42C95.6 40 95 32 98 29Z" fill="${v.mask}" opacity=".95"/>` : ''}
+      ${!mask && !pug ? `<path d="M102 35C105.4 34.6 109.8 35.2 113.2 36.8C111.4 39.6 106.4 40.6 101.6 40.4C100.6 38.6 100.8 36.4 102 35Z" fill="${v.p2}" opacity=".35"/>` : ''}
+    </g>
+  </g>
+  ${legBox(`${fore(82, 'a', fur, sock)}${hind(45, 'b', fur, sock)}`)}
+  <g class="head" transform="translate(0 ${drop})">
+    ${earPath}
+    <g class="eyes">
+      <ellipse cx="97.6" cy="31" rx="1.7" ry="1.6" fill="url(#${id}e)"/>
+      <circle cx="97.9" cy="31" r=".9" fill="#15121a"/><circle cx="97.3" cy="30.4" r=".38" fill="#fff"/>
+      <path d="M95.6 29.4C96.6 28.2 98.4 28 99.8 29" fill="none" stroke="${darken(earC, 0.5)}" stroke-width=".55" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="${noseX}" cy="${noseY}" rx="${flat ? 1.7 : 2}" ry="${flat ? 1.4 : 1.5}" fill="#1f1a1c"/>
+    <ellipse cx="${noseX - 0.6}" cy="${noseY - 0.5}" rx=".6" ry=".34" fill="#fff" opacity=".45"/>
+    <path d="M${noseX - 0.8} ${noseY + 3.4}C${noseX - 3.6} ${noseY + 5.4} ${noseX - 7.4} ${noseY + 5.4} ${noseX - 9.6} ${noseY + 4.4}" fill="none" stroke="#1f1a1c" stroke-opacity=".6" stroke-width=".6" stroke-linecap="round"/>
+    <path class="tongue" d="M${noseX - 5.6} ${noseY + 5.2}C${noseX - 6} ${noseY + 9.4} ${noseX - 3} ${noseY + 9.4} ${noseX - 3.2} ${noseY + 5}Z" fill="#e0707f"/>
+  </g>
+</g>
+<g class="curl">
+  <path d="M30 71C26 77 46 79.6 64 77.6" fill="none" stroke="${darken(v.p1, 0.12)}" stroke-width="${stub ? 0 : 4.4}" stroke-linecap="round"/>
+  <path d="M28 70C26 60 38 53 58 53C76 53 86 58 89 66C90.6 72.6 87 77.4 80 77.4L36 77.4C31 77.4 28.4 74.4 28 70Z" fill="${fur}"/>
+  ${spots ? `<g fill="${v.spots}"><circle cx="40" cy="62" r="2.6"/><circle cx="50" cy="58" r="2.2"/><circle cx="60" cy="64" r="2.8"/><circle cx="70" cy="59" r="2"/><circle cx="46" cy="70" r="2"/><circle cx="66" cy="70" r="2.2"/></g>` : ''}
+  <path d="M38 56C46 53.4 62 53 74 56" fill="none" stroke="${lighten(v.p1, 0.35)}" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+  <g class="chead">
+    ${pointy ? `<path d="M82.6 59L84 50L90 55.6Z" fill="${earC}"/>` : ''}
+    <path d="M80 64C81 57.6 86.6 54.4 92 55C96.6 55.6 99 58.4 101 61C106 62 112 64.6 112.4 68.6C112.8 73.4 108 75.4 103 75.4L88 75.4C82.4 75.4 79.6 70.4 80 64Z" fill="${fur}"/>
+    ${mask ? `<path d="M81 62C82 57.4 87 55 91.4 55.6C93.4 57.6 93.4 61 91.4 63C87 63.2 84 63.2 81 62Z" fill="${v.mask}" opacity=".9"/>` : ''}
+    ${pug ? `<path d="M99 61C104 61.4 108 63.6 109.4 67C109.4 71.4 105.6 73.4 101 73.6C97.4 71.6 96.4 64.4 99 61Z" fill="${v.mask}"/>` : `<path d="M100 64C105 64 110 65.6 112.2 68C112.2 72.4 108 74.4 103.4 74.6L99.4 74.6Z" fill="${v.p2}" opacity=".75"/>`}
+    ${pointy ? '' : `<path d="M84 57C80 58.6 79.4 66 82 69.6C85.4 69 87.6 63.6 86.8 57.6Z" fill="${earC}"/>`}
+    <circle cx="${flat ? 108.4 : 111.2}" cy="67.4" r="1.7" fill="#1f1a1c"/>
+    <path d="M90.6 61.6q1.8 1.6 3.6 0" fill="none" stroke="${darken(earC, 0.55)}" stroke-width="1" stroke-linecap="round"/>
+    <ellipse cx="100" cy="76.4" rx="6.4" ry="2" fill="${sock}"/>
+  </g>
+</g>`;
+  }
+
+  const ART = { cat: catV2, dog: dogV2, bird };
+  const VIEW = { cat: '0 0 120 80', dog: '0 0 120 80', bird: '0 0 96 64' };
 
   // Returns the SVG for one look, or '' for an unknown one
   function petMarkup(type, variant) {
     const t = PETS[type];
     const v = t && (t.variants[variant] || null);
     if (!v) return '';
-    return `<svg class="cuw-pet-svg" viewBox="0 0 96 64" data-type="${type}" data-traits="${(v.traits || []).join(' ')}" aria-hidden="true" focusable="false">${ART[type](v)}</svg>`;
+    return `<svg class="cuw-pet-svg" viewBox="${VIEW[type]}" data-type="${type}" data-traits="${(v.traits || []).join(' ')}" aria-hidden="true" focusable="false">${ART[type](v)}</svg>`;
   }
 
   const petName = (type, variant) => {

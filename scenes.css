@@ -1,4 +1,4 @@
-/* ============ Usage Water: extra weather scenes ============ */
+/* ============ Usage Meter: extra weather scenes ============ */
 .cuw-particles > .off { display: none !important; }
 .cuw-spring, .cuw-rain, .cuw-night { position: absolute; inset: 0; display: none; }
 .cuw-deco[data-scene="spring"] .cuw-spring,

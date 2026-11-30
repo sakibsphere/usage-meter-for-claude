@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping with Usage Water for Claude.
+Thanks for helping with Usage Meter for Claude.
 
 ## Getting started
 

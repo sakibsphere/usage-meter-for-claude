@@ -20,9 +20,11 @@
     try { window.postMessage({ [TAG]: 'activity', phase, bytes }, location.origin); } catch (_) {}
   };
 
+  const HEAVY = /"type"\s*:\s*"(thinking|redacted_thinking|tool_use|server_tool_use|tool_result|web_search_tool_result|web_fetch_tool_result|mcp_tool_use|code_execution_tool_result)"|"(research|deep_research|web_search|web_fetch)"/;
+
   async function readStream(res, url) {
     activity('start', 0);
-    let total = 0, lastTick = 0;
+    let total = 0, lastTick = 0, lastHeavy = 0;
     try {
       const reader = res.body.getReader();
       const dec = new TextDecoder();
@@ -38,6 +40,9 @@
         while ((idx = buf.indexOf('\n')) >= 0) {
           const line = buf.slice(0, idx).trim();
           buf = buf.slice(idx + 1);
+          // Heavy work: Claude is thinking, searching the web, running tools or doing research.
+          // Only the kind of block is noticed, never its content.
+          if (HEAVY.test(line) && Date.now() - lastHeavy > 1500) { lastHeavy = Date.now(); activity('heavy', total); }
           if (!line.startsWith('data:') || !/limit/i.test(line)) continue;
           try {
             const ev = JSON.parse(line.slice(5).trim());

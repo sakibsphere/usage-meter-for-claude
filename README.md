@@ -1,8 +1,8 @@
-# Usage Water for Claude
+# Usage Meter for Claude
 
 Your Claude plan usage, drawn as animated water inside the claude.ai chat box. The water rises as you use more and changes colour as you near a limit. On top of it you can have a weather scene that matches the real sky at your place, a pet that reacts to how hard Claude is working, or both.
 
-**Website:** [claudeusagewater.vercel.app](https://claudeusagewater.vercel.app) · **Download:** [usage-water-for-claude.zip](https://claudeusagewater.vercel.app/download/usage-water-for-claude.zip)
+**Website:** [claudeusagemeter.vercel.app](https://claudeusagemeter.vercel.app) · **Download:** [usage-meter-for-claude.zip](https://claudeusagemeter.vercel.app/download/usage-meter-for-claude.zip)
 
 ## Install
 
@@ -53,7 +53,9 @@ Turn on a pet and it lives on the top edge of the chat box, outside the box, so 
 
 - **Sleeping:** nothing is happening.
 - **Strolling:** a light reply is streaming, or Claude just finished.
-- **Running:** a long, heavy task, lots of recent streaming, or your usage is climbing fast. Birds fly instead of running.
+- **Running:** Claude is working hard: thinking, searching the web, using tools, doing research, or on a long reply. Speed lines trail behind it, and birds fly instead of running.
+
+The mood comes only from Claude's own work. Your usage level never makes the pet run.
 
 Pick a **Cat** (Persian, Tabby, Black, Siamese, Grey), a **Dog** (Golden retriever, Corgi, Husky, Pug, Dalmatian) or a **Bird** (Parrot, Canary, Bluebird, Sparrow, Cockatiel). The popup has a preview where you can see each mood.
 
@@ -62,6 +64,8 @@ Weather scene and pet can both be on, or either one alone. At least one stays on
 ## Weather scenes
 
 Pick any atmosphere for any model. Click the label above the chat box for a menu, or use the popup. Your choice is saved per model, so switching models switches the weather. "Use for all models" locks one weather everywhere.
+
+The popup has a preview: point at any weather to see it in a small chat box before you choose, at three usage levels, in light and dark.
 
 | Scene | Near the limit |
 |---|---|
@@ -116,7 +120,7 @@ The tests cover usage parsing, model detection, thresholds, history, forecasts, 
 
 ## Credits
 
-- **Created by Naimur Rahman Saim**, Team Lead at Chrominian. He came up with the concept and built the first prototype.
+- **Created by Naimur Rahman Sayem**, Team Lead at Growminion. He came up with the concept and built the first prototype.
 - **Rebuilt and extended by [Nazrul Huda Sakib](https://www.linkedin.com/in/sakibsphere)** at [Sakib's Sphere](https://sakibsphere.com): bug fixes, the new popup, pace forecasts, alerts, live weather and pets.
 
 Unofficial. Not affiliated with Anthropic.

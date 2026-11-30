@@ -1,8 +1,8 @@
 /* Pets: shared by the page (on the chat box's top edge) and the popup preview.
    The mood lives on .cuw-pet[data-mood]: sleep, walk or run. */
 .cuw-pet {
-  --pet-w: 84px;
-  --pet-h: 56px;
+  --pet-w: 102px;
+  --pet-h: 68px;
   /* walking gait */
   --cycle: .92s;
   --back: 17deg;
@@ -37,7 +37,7 @@
   will-change: transform;
 }
 .cuw-pet-layer .cuw-pet-walker { bottom: auto; top: calc(var(--pet-h) * -1 + 1px); }
-.cuw-pet-flip { width: 100%; height: 100%; transform-origin: 50% 50%; filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, .22)); }
+.cuw-pet-flip { position: relative; width: 100%; height: 100%; transform-origin: 50% 50%; filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, .22)); }
 /* On a dark page a soft rim light keeps dark coats (black cat, sparrow) easy to see */
 .cuw-pet-layer[data-theme="dark"] .cuw-pet-flip,
 .cuw-pet--preview.dark .cuw-pet-flip { filter: drop-shadow(0 0 .8px rgba(255, 255, 255, .55)) drop-shadow(0 1px 1.2px rgba(0, 0, 0, .4)); }
@@ -100,6 +100,25 @@
 @keyframes cuw-flap { from { transform: rotate(-12deg); } to { transform: rotate(78deg) scaleY(.7); } }
 .cuw-pet[data-type="bird"][data-mood="run"] .cuw-pet-svg .stand { animation: cuw-fly .6s ease-in-out infinite alternate; }
 @keyframes cuw-fly { from { transform: translateY(-14px) rotate(-6deg); } to { transform: translateY(-19px) rotate(-2deg); } }
+
+/* Heavy work (Claude is thinking, searching or using tools): speed lines stream behind */
+.cuw-pet-flip::before {
+  content: '';
+  position: absolute;
+  top: 34%; left: -18%;
+  width: 30%; height: 30%;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, transparent, rgba(120, 120, 130, .55)) 0 10% / 70% 1.5px no-repeat,
+    linear-gradient(90deg, transparent, rgba(120, 120, 130, .45)) 30% 50% / 90% 1.5px no-repeat,
+    linear-gradient(90deg, transparent, rgba(120, 120, 130, .5)) 10% 90% / 60% 1.5px no-repeat;
+  transform: scaleX(var(--dir, 1));
+  pointer-events: none;
+}
+.cuw-pet[data-mood="run"] .cuw-pet-flip::before { animation: cuw-streak .32s linear infinite; }
+.cuw-pet[data-type="bird"][data-mood="run"] .cuw-pet-flip::before { top: 10%; }
+@keyframes cuw-streak { 0% { opacity: 0; transform: translateX(8px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(-10px); } }
+.cuw-pet-layer[data-theme="dark"] .cuw-pet-flip::before { filter: invert(1); }
 
 /* Sleeping: little z letters drift up */
 .cuw-z {

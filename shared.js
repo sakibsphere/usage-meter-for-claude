@@ -334,38 +334,29 @@
     return { weatherOn: w, petOn: p };
   }
 
-  // How hard Claude seems to be working, from streaming activity in the page.
+  // How hard Claude itself is working, from what the page streams. The usage level plays no
+  // part: a nearly full plan with an idle Claude means a sleeping pet.
   //   streamSecs: how long the current reply has been streaming (0 when none)
   //   busySecs:   total streaming time in the last five minutes
   //   idleSecs:   seconds since anything happened
-  //   burnPerHour: how fast the usage percentage is climbing
-  // sleep: nothing going on. walk: a light reply or just finished. run: a long, heavy task.
-  function petMood({ streamSecs = 0, busySecs = 0, idleSecs = Infinity, burnPerHour = 0 } = {}) {
+  //   heavyAgo:   seconds since Claude last showed heavy work (thinking, web search,
+  //               tools, research), Infinity if it has not
+  // sleep: nothing going on. walk: a light reply, or winding down. run: heavy work.
+  function petMood({ streamSecs = 0, busySecs = 0, idleSecs = Infinity, heavyAgo = Infinity } = {}) {
     if (streamSecs > 0) {
-      return streamSecs >= 25 || busySecs >= 100 || burnPerHour >= 30 ? 'run' : 'walk';
+      return heavyAgo <= 20 || streamSecs >= 30 || busySecs >= 120 ? 'run' : 'walk';
     }
-    if (idleSecs < 40) return 'walk';                      // just stopped: settling down
-    if (idleSecs < 150 && busySecs >= 100) return 'walk';  // cooling off after heavy work
+    if (heavyAgo <= 30 || idleSecs < 40) return 'walk';     // just finished: winding down
+    if (idleSecs < 150 && busySecs >= 120) return 'walk';   // cooling off after a long stretch
     return 'sleep';
-  }
-
-  // Percentage points per hour over the last quarter hour (0 when flat or too little data)
-  function burnRate(samples, now = Date.now()) {
-    if (!samples || samples.length < 2) return 0;
-    const recent = samples.filter((s) => now - s[0] <= 15 * 60e3);
-    if (recent.length < 2) return 0;
-    const first = recent[0], last = recent[recent.length - 1];
-    const dt = last[0] - first[0], dp = last[1] - first[1];
-    if (dt < 4 * 60e3 || dp <= 0) return 0;
-    return (dp / dt) * 3600e3;
   }
 
   // ---------- credits ----------
   const CREDITS = {
     creator: {
-      name: 'Naimur Rahman Saim',
+      name: 'Naimur Rahman Sayem',
       role: 'Created the concept and first prototype',
-      title: 'Team Lead, Chrominian',
+      title: 'Team Lead, Growminion',
       links: {},
     },
     contributor: {
@@ -387,7 +378,7 @@
     ALERT_LEVELS, checkAlerts,
     WEATHER_LIMITS, LIVE_MAX_AGE, weatherText, sceneFromWeather, parseWeather, liveScene,
     roundCoord, weatherUrl, geocodeUrl, parseGeocode, formatTemp, placeLabel,
-    cleanShow, petMood, burnRate,
+    cleanShow, petMood,
     CREDITS,
   };
 })();

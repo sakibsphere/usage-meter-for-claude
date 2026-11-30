@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Usage Water for Claude</title>
+<title>Usage Meter for Claude</title>
+<link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="scenes.css">
 <link rel="stylesheet" href="pets.css">
 <link rel="stylesheet" href="popup.css">
 </head>
@@ -11,7 +13,7 @@
   <header class="top">
     <img src="icons/icon48.png" alt="" width="30" height="30">
     <div class="title">
-      <strong>Usage Water</strong>
+      <strong>Usage Meter</strong>
       <span>for Claude</span>
     </div>
     <button class="icon-btn" id="refresh" type="button" title="Refresh now" aria-label="Refresh usage now">
@@ -53,6 +55,15 @@
     <details class="group" id="gWeather" open>
       <summary><span>Weather</span></summary>
       <div class="group-body">
+        <div class="scene-stage">
+          <div class="mini-box" id="miniBox" aria-hidden="true"><div class="mini-text">Reply to Claude...</div><div class="mini-row"><span></span><span class="mini-send"></span></div></div>
+          <div class="stage-bar">
+            <span class="stage-name" id="stageName"></span>
+            <div class="seg" id="stageLevel" role="group" aria-label="Preview usage level"><button type="button" data-v="35">35%</button><button type="button" data-v="68">68%</button><button type="button" data-v="92">92%</button></div>
+            <div class="seg" id="stageTheme" role="group" aria-label="Preview theme"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div>
+          </div>
+        </div>
+        <p class="hint stage-hint">Point at a weather to preview it, click to use it.</p>
         <div class="scene-grid" id="sceneGrid" role="radiogroup" aria-label="Weather for every model"></div>
 
         <section class="live" id="liveCard" aria-labelledby="h-live">
@@ -147,6 +158,7 @@
 
   <script src="usage.js"></script>
   <script src="shared.js"></script>
+  <script src="scene-art.js"></script>
   <script src="pets.js"></script>
   <script src="popup.js"></script>
 </body>

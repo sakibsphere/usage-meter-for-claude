@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0
+
+### Changed
+- New name: **Usage Meter for Claude** (was Usage Water for Claude), with a new logo: a meter filling with water.
+- Pets redrawn from real animal proportions: a cat with a small head, short muzzle, upright ears, a long tapering tail and jointed hind legs; dogs with breed-true ears, tails and legs (the corgi's are short). Sleeping poses redrawn too.
+- The pet now follows Claude's own work, not your usage level. It runs (or flies) while Claude is thinking, searching the web, using tools or doing long research, with speed lines behind it, and winds down afterwards. A nearly full plan with an idle Claude means a sleeping pet.
+- Credits corrected: created by Naimur Rahman Sayem, Team Lead at Growminion.
+
+### Added
+- Weather preview in the popup: point at any weather (or Auto and Live) to see it in a small chat box, at three usage levels, in light and dark.
+- Scene artwork moved to a shared `scene-art.js`, used by the chat box, the popup and the website.
+
 ## 2.1.0
 
 ### Added
@@ -8,7 +20,7 @@
 - **Pets:** a cat (Persian, Tabby, Black, Siamese, Grey), dog (Golden retriever, Corgi, Husky, Pug, Dalmatian) or bird (Parrot, Canary, Bluebird, Sparrow, Cockatiel) lives in the chat box. It sleeps when Claude is idle, strolls during light replies and runs, or flies, during long heavy work.
 - Weather scene and pet can both be on, or either one alone; at least one stays on.
 - Temperature unit (Celsius or Fahrenheit).
-- Credits: Naimur Rahman Saim created the concept and first prototype; Nazrul Huda Sakib rebuilt and extended it.
+- Credits: Naimur Rahman Sayem created the concept and first prototype; Nazrul Huda Sakib rebuilt and extended it.
 
 ### Changed
 - Readability: the water and every weather effect are now drawn behind the text, caret and buttons of the chat box instead of on top, and they fade back while there is text in the box.
