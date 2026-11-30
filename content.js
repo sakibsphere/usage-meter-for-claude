@@ -883,7 +883,15 @@
 
   // Light/dark switches change attributes (class, data-theme) rather than the DOM tree,
   // so watch those too: the water recolours straight away instead of at the next tick.
-  const themeObserver = new MutationObserver(() => later(render));
+  // Sites often fade their colours over a few hundred milliseconds when the theme changes, so
+  // the box can still look dark on the next frame. Check again once the fade is over.
+  let themeTimers = [];
+  const onThemeChange = () => {
+    later(render);
+    themeTimers.forEach(clearTimeout);
+    themeTimers = [350, 800, 1600].map((ms) => setTimeout(() => { if (!dead) render(); }, ms));
+  };
+  const themeObserver = new MutationObserver(onThemeChange);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'data-color-scheme', 'style'] });
   const watchBody = () => {
     if (!document.body) return requestAnimationFrame(watchBody);
@@ -892,7 +900,7 @@
   watchBody();
   observers.push(themeObserver);
   const mq = matchMedia('(prefers-color-scheme: dark)');
-  if (mq.addEventListener) mq.addEventListener('change', () => later(render));
+  if (mq.addEventListener) mq.addEventListener('change', onThemeChange);
 
   chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
     if (dead) return;
