@@ -1,0 +1,14 @@
+{
+  "name": "usage-water-for-claude",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Chrome extension: your Claude plan usage as animated water and weather in the claude.ai chat box.",
+  "license": "MIT",
+  "author": "Naimur Rahman Saim and Nazrul Huda Sakib",
+  "homepage": "https://claudeusagewater.vercel.app",
+  "repository": { "type": "git", "url": "https://github.com/sakibsphere/usage-water-for-claude.git" },
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": { "node": ">=20" }
+}

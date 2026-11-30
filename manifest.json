@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Usage Water for Claude",
+  "short_name": "Usage Water",
+  "version": "2.1.0",
+  "minimum_chrome_version": "111",
+  "description": "Shows your Claude plan usage as animated weather in the claude.ai chat box. Match your real local weather, get pace forecasts and limit alerts.",
+  "author": "Naimur Rahman Saim and Nazrul Huda Sakib",
+  "homepage_url": "https://sakibsphere.com",
+  "permissions": [
+    "storage",
+    "alarms",
+    "geolocation"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Claude usage",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "sniff.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "usage.js",
+        "shared.js",
+        "pets.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css",
+        "scenes.css",
+        "pets.css"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

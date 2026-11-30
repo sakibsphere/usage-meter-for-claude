@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage Water for Claude</title>
+<link rel="stylesheet" href="pets.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icons/icon48.png" alt="" width="30" height="30">
+    <div class="title">
+      <strong>Usage Water</strong>
+      <span>for Claude</span>
+    </div>
+    <button class="icon-btn" id="refresh" type="button" title="Refresh now" aria-label="Refresh usage now">
+      <span data-icon="refresh"></span>
+    </button>
+  </header>
+
+  <main>
+    <section aria-labelledby="h-limits">
+      <div class="sec-head">
+        <h2 id="h-limits">Limits</h2>
+        <button class="chip" id="followHighest" type="button" aria-pressed="true" title="Let the water follow whichever limit is highest">Water follows highest</button>
+      </div>
+      <div id="metrics" class="metrics"></div>
+      <p class="hint" id="metricHint">Select a limit to make the water follow it.</p>
+    </section>
+
+    <details class="group" id="gAppearance">
+      <summary><span>Appearance</span></summary>
+      <div class="group-body">
+        <label class="row"><span>Water in the chat box</span><span class="switch"><input type="checkbox" id="enabled"><i></i></span></label>
+        <label class="row"><span>Label above the chat box</span><span class="switch"><input type="checkbox" id="showBadge"><i></i></span></label>
+        <div class="row"><span>Intensity</span>
+          <div class="seg" id="intensity" role="group" aria-label="Intensity">
+            <button type="button" data-v="subtle">Subtle</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="bold">Bold</button>
+          </div>
+        </div>
+        <div class="row stack">
+          <span>Colour change points</span>
+          <div class="thresholds">
+            <label class="num"><i class="dot mid"></i><span>Amber at</span><input type="number" id="warnAt" min="5" max="95" step="1" inputmode="numeric"><em>%</em></label>
+            <label class="num"><i class="dot high"></i><span>Red at</span><input type="number" id="dangerAt" min="6" max="100" step="1" inputmode="numeric"><em>%</em></label>
+          </div>
+        </div>
+        <p class="hint">Shortcut on claude.ai: Alt+Shift+W turns the water on or off.</p>
+      </div>
+    </details>
+
+    <details class="group" id="gWeather" open>
+      <summary><span>Weather</span></summary>
+      <div class="group-body">
+        <div class="scene-grid" id="sceneGrid" role="radiogroup" aria-label="Weather for every model"></div>
+
+        <section class="live" id="liveCard" aria-labelledby="h-live">
+          <div class="live-head">
+            <span class="live-ico" data-icon="live"></span>
+            <strong id="h-live">Live weather</strong>
+            <div class="seg" id="tempUnit" role="group" aria-label="Temperature unit">
+              <button type="button" data-v="c">&deg;C</button><button type="button" data-v="f">&deg;F</button>
+            </div>
+          </div>
+          <div class="live-now" id="liveNow" aria-live="polite"></div>
+          <div class="btn-row">
+            <button class="btn" id="useDevice" type="button"><span data-icon="locate"></span>Use my location</button>
+            <button class="btn" id="toggleCity" type="button" aria-expanded="false"><span data-icon="search"></span>Choose a city</button>
+          </div>
+          <div class="city" id="cityBox" hidden>
+            <form class="search" id="cityForm" role="search">
+              <input id="cityInput" type="search" placeholder="City, for example Dhaka" aria-label="City name" autocomplete="off" maxlength="80">
+              <button class="btn" id="citySearch" type="submit">Search</button>
+            </form>
+            <div id="cityResults" class="results"></div>
+          </div>
+          <p class="hint">Pick the Live weather tile and the water follows the sky at your place. At 2&deg;C or less it snows, at 12&deg;C or less it turns windy. Only your location, rounded to about 1 km, goes to Open-Meteo, a free weather service.</p>
+        </section>
+
+        <div class="sub">Per model <span class="lock" id="modelLock" hidden>(paused while one weather is chosen above)</span></div>
+        <div id="modelList" class="models"></div>
+        <p class="hint">You can also click the label above the chat box to change the weather for the model you are using.</p>
+        <details class="inner">
+          <summary>Defaults by model family</summary>
+          <div id="familyList" class="models"></div>
+        </details>
+      </div>
+    </details>
+
+    <details class="group" id="gPet" open>
+      <summary><span>Pet</span></summary>
+      <div class="group-body">
+        <div class="show-row" role="group" aria-label="What to show in the chat box">
+          <label class="show-card"><span class="switch"><input type="checkbox" id="weatherOn"><i></i></span><span class="show-text"><b>Weather scene</b><small>Ship, rain, snow and more</small></span></label>
+          <label class="show-card"><span class="switch"><input type="checkbox" id="petOn"><i></i></span><span class="show-text"><b>Pet</b><small>Reacts to how hard Claude works</small></span></label>
+        </div>
+        <p class="hint" id="showHint">Keep either one or both. At least one stays on. With the weather scene off, the water stays plain.</p>
+
+        <div id="petBox">
+          <div class="pet-stage">
+            <div class="cuw-pet cuw-pet--preview" id="petPreview" data-mood="walk">
+              <div class="cuw-pet-walker"><div class="cuw-pet-flip"></div><i class="cuw-z">z</i><i class="cuw-z">z</i><i class="cuw-z">z</i></div>
+            </div>
+            <div class="seg stage-mood" id="petMood" role="group" aria-label="Preview mood">
+              <button type="button" data-v="sleep">Sleeping</button><button type="button" data-v="walk">Strolling</button><button type="button" data-v="run">Busy</button>
+            </div>
+          </div>
+          <div class="seg wide" id="petType" role="group" aria-label="Kind of pet">
+            <button type="button" data-v="cat">Cat</button><button type="button" data-v="dog">Dog</button><button type="button" data-v="bird">Bird</button>
+          </div>
+          <div class="chips" id="petVariants" role="radiogroup" aria-label="Look"></div>
+          <p class="hint">The pet sleeps while Claude is idle, strolls during light replies and runs during long, heavy work. The preview above only shows each mood.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" id="gAlerts">
+      <summary><span>Alerts</span></summary>
+      <div class="group-body">
+        <label class="row"><span>Warn me at 80% and 95%</span><span class="switch"><input type="checkbox" id="alerts"><i></i></span></label>
+        <div class="row">
+          <span class="muted">Shows once per limit window, and again when it resets.</span>
+          <button class="btn" id="previewAlert" type="button">Preview</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" id="gData">
+      <summary><span>Data and help</span></summary>
+      <div class="group-body">
+        <div class="btn-row">
+          <button class="btn" id="copyDiag" type="button">Copy diagnostics</button>
+          <button class="btn" id="clearHistory" type="button">Clear history</button>
+          <button class="btn danger" id="resetAll" type="button">Reset settings</button>
+        </div>
+        <p class="hint">Diagnostics contain request statuses and field names only, never your messages or account details.</p>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="updated" id="updated" aria-live="polite"></div>
+    <div class="credits" id="credits"></div>
+    <div class="legal">Unofficial. Not affiliated with Anthropic. <span class="ver" id="version"></span></div>
+  </footer>
+
+  <script src="usage.js"></script>
+  <script src="shared.js"></script>
+  <script src="pets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

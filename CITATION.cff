@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use or build on this software, please credit it as below."
+title: "Usage Water for Claude"
+abstract: "A Chrome extension that shows Claude plan usage as animated water and weather in the claude.ai chat box, with live local weather, pace forecasts, limit alerts and a pet that reacts to how hard Claude is working."
+type: software
+version: 2.1.0
+date-released: 2026-11-30
+license: MIT
+repository-code: "https://github.com/sakibsphere/usage-water-for-claude"
+url: "https://claudeusagewater.vercel.app"
+authors:
+  - given-names: Naimur Rahman
+    family-names: Saim
+    affiliation: "Chrominian"
+  - given-names: Nazrul Huda
+    family-names: Sakib
+    affiliation: "Sakib's Sphere"
+    website: "https://linkedin.com/in/sakibsphere"
+keywords:
+  - claude
+  - chrome-extension
+  - usage
+  - weather
+  - productivity
