@@ -2,9 +2,11 @@
 
 Your Claude plan usage, drawn as animated water inside the claude.ai chat box. The water rises as you use more and changes colour as you near a limit. On top of it you can have a weather scene that matches the real sky at your place, a pet that reacts to how hard Claude is working, or both.
 
+**Website:** [claudeusagewater.vercel.app](https://claudeusagewater.vercel.app) · **Download:** [usage-water-for-claude.zip](https://claudeusagewater.vercel.app/download/usage-water-for-claude.zip)
+
 ## Install
 
-1. Unzip this folder somewhere permanent. Chrome loads the extension from this folder, so do not delete it.
+1. Download and unzip this folder somewhere permanent. Chrome loads the extension from this folder, so do not delete it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder.
 4. Reload any open claude.ai tabs.
